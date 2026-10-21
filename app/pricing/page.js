@@ -76,6 +76,8 @@ export default function PricingPage() {
   const [payPlan, setPayPlan] = useState(null);   // plan id being paid for (opens modal)
   const [invoice, setInvoice] = useState(null);   // { invoiceId, qrImage, qrText, urls, amount }
   const [busy, setBusy]       = useState(null);
+  const [promoCode, setPromoCode] = useState('');
+  const [promoBusy, setPromoBusy] = useState(false);
   // Bank-app deep links only make sense on a mobile browser (see modal below);
   // lazy-init so this never runs during SSR, where `navigator` isn't defined.
   const [isMobile] = useState(() => typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent));
@@ -140,6 +142,22 @@ export default function PricingPage() {
   }
 
   const disabledBtn = { width: '100%', padding: '12px', borderRadius: 12, border: '1.5px solid var(--border)', background: 'var(--bg-alt)', color: 'var(--muted)', fontWeight: 800, fontSize: 14, cursor: 'default', fontFamily: 'inherit' };
+
+  async function redeemPromo() {
+    const code = promoCode.trim();
+    if (!code || promoBusy) return;
+    setPromoBusy(true);
+    try {
+      const r = await api.post('/api/promo/redeem', { code });
+      const s = await api.get('/api/billing/status'); setStatus(s.data);
+      await refreshUser();
+      setPromoCode('');
+      alert(`🎉 ${r.data.message}`);
+    } catch (e) {
+      alert(e.response?.data?.error || 'Код идэвхжүүлж чадсангүй');
+    }
+    setPromoBusy(false);
+  }
 
   // Шинэ хэрэглэгчид Premium туршилт цаашид олгохгүй болсон (2026-08-01) — trialDays нь
   // ӨМНӨ trial аваад одоо ч дуусаагүй хэрэглэгчийн "туршилт дууслаа" мэдэгдэлд л ашиглагдана.
@@ -228,6 +246,19 @@ export default function PricingPage() {
                 </div>
               );
             })}
+          </div>
+
+          {/* Promo code */}
+          <div className="card" style={{ marginTop: 18 }}>
+            <h3 style={{ fontWeight: 900, fontSize: 14, color: 'var(--text)', marginBottom: 12 }}>🎁 Промо код</h3>
+            <div style={{ display: 'flex', gap: 10 }}>
+              <input value={promoCode} onChange={e => setPromoCode(e.target.value.toUpperCase())}
+                placeholder="жишээ: VOCA2026" style={{ flex: 1, fontWeight: 800, letterSpacing: 1, textTransform: 'uppercase' }}
+                onKeyDown={e => { if (e.key === 'Enter') redeemPromo(); }} />
+              <button onClick={redeemPromo} disabled={!promoCode.trim() || promoBusy} className="btn btn-purple" style={{ padding: '0 20px', opacity: (!promoCode.trim() || promoBusy) ? 0.5 : 1 }}>
+                {promoBusy ? 'Түр хүлээнэ vv…' : 'Идэвхжүүлэх'}
+              </button>
+            </div>
           </div>
 
           {/* Payment methods */}
