@@ -9,7 +9,6 @@ export default function ForgotPasswordPage() {
   const [step, setStep]           = useState('email');
   const [email, setEmail]         = useState('');
   const [code, setCode]           = useState('');
-  const [devCode, setDevCode]     = useState('');
   const [newPass, setNewPass]     = useState('');
   const [confirmPass, setConfirm] = useState('');
   const [loading, setLoading]     = useState(false);
@@ -21,8 +20,7 @@ export default function ForgotPasswordPage() {
     setErr('');
     setLoading(true);
     try {
-      const { data } = await api.post('/api/auth/forgot-password', { email });
-      setDevCode(data.code);
+      await api.post('/api/auth/forgot-password', { email });
       setStep('code');
     } catch (e) {
       setErr(e.response?.data?.error || 'Алдаа гарлаа');
@@ -123,17 +121,6 @@ export default function ForgotPasswordPage() {
           </form>
         ) : (
           <form onSubmit={resetPassword} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            {devCode && (
-              <div style={{
-                background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.28)',
-                borderRadius: 14, padding: 16, textAlign: 'center',
-              }}>
-                <p style={{ fontSize: 11, fontWeight: 800, color: '#F59E0B', marginBottom: 6, letterSpacing: 0.5 }}>
-                  🧪 ТЕСТ КОД
-                </p>
-                <p style={{ fontSize: 28, fontWeight: 900, color: '#F59E0B', letterSpacing: 6 }}>{devCode}</p>
-              </div>
-            )}
             <div>
               <label style={{ fontSize: 11, fontWeight: 800, color: 'var(--muted)', letterSpacing: 0.8, textTransform: 'uppercase', display: 'block', marginBottom: 7 }}>
                 6 оронтой код
@@ -164,7 +151,7 @@ export default function ForgotPasswordPage() {
             <button type="submit" className="btn btn-purple" disabled={loading} style={{ width: '100%', padding: '13px 22px', fontSize: 15 }}>
               {loading ? 'Шинэчилж байна...' : 'Нууц үг шинэчлэх'}
             </button>
-            <button type="button" onClick={() => { setStep('email'); setErr(''); setDevCode(''); }}
+            <button type="button" onClick={() => { setStep('email'); setErr(''); }}
               style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--muted)', fontWeight: 700, fontSize: 13, fontFamily: 'inherit' }}>
               ← Имэйл дахин оруулах
             </button>

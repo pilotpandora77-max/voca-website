@@ -256,7 +256,7 @@ export default function PricingPage() {
                 placeholder="жишээ: VOCA2026" style={{ flex: 1, fontWeight: 800, letterSpacing: 1, textTransform: 'uppercase' }}
                 onKeyDown={e => { if (e.key === 'Enter') redeemPromo(); }} />
               <button onClick={redeemPromo} disabled={!promoCode.trim() || promoBusy} className="btn btn-purple" style={{ padding: '0 20px', opacity: (!promoCode.trim() || promoBusy) ? 0.5 : 1 }}>
-                {promoBusy ? 'Түр хүлээнэ vv…' : 'Идэвхжүүлэх'}
+                {promoBusy ? 'Түр хүлээнэ үү…' : 'Идэвхжүүлэх'}
               </button>
             </div>
           </div>
